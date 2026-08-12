@@ -1,0 +1,93 @@
+/* SEOLadders — admin settings screen */
+
+.seo-ladders-wrap {
+	max-width: 760px;
+}
+
+.seo-ladders-header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 16px 0 8px;
+}
+
+.seo-ladders-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	font-size: 23px;
+}
+
+.seo-ladders-logo {
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	display: block;
+}
+
+.seo-ladders-status {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+}
+
+.seo-ladders-status--on {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.seo-ladders-status--off {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.seo-ladders-card {
+	background: #fff;
+	border: 1px solid #e2e4e7;
+	border-radius: 10px;
+	padding: 22px 24px;
+	margin: 18px 0;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.seo-ladders-card h2 {
+	margin-top: 0;
+}
+
+.seo-ladders-card--muted {
+	background: #f9fafb;
+}
+
+.seo-ladders-steps {
+	margin: 8px 0 18px 18px;
+	line-height: 1.9;
+}
+
+.seo-ladders-label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 6px;
+}
+
+.seo-ladders-input {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: 0.5px;
+}
+
+.seo-ladders-meta {
+	margin: 6px 0 18px;
+	line-height: 1.9;
+}
+
+.seo-ladders-error {
+	color: #b91c1c;
+}
+
+.seo-ladders-form .button-hero {
+	margin-top: 6px;
+}
