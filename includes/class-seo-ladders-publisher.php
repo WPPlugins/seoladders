@@ -345,7 +345,19 @@ class SEO_Ladders_Publisher {
 		$existing_id = (int) get_post_thumbnail_id( $post_id );
 		if ( $existing_id && '' !== $source ) {
 			$existing_source = (string) get_post_meta( $existing_id, '_seo_ladders_source', true );
-			if ( $existing_source === $source ) {
+			$existing_file   = get_attached_file( $existing_id );
+
+			/*
+			 * The stamp says which image this is meant to be; it does not say
+			 * the bytes are still on disk. A file can go missing underneath an
+			 * intact attachment row — a restore from a partial backup, a
+			 * migration that moved the database but not uploads, someone
+			 * deleting it from the media library. Skipping on the stamp alone
+			 * made those posts permanently unfixable: every re-publish saw a
+			 * matching stamp and returned without repairing anything, when
+			 * repairing the post is the whole point of re-publishing.
+			 */
+			if ( $existing_source === $source && $existing_file && file_exists( $existing_file ) ) {
 				// Alt text can change without the image changing.
 				update_post_meta( $existing_id, '_wp_attachment_image_alt', $alt );
 				return;
