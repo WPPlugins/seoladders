@@ -4,7 +4,7 @@ Tags: seo, blogging, content, automation, publishing
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,7 +85,16 @@ Open the SEOLadders admin page and click **Disconnect**. You can also revoke the
 
 The plugin communicates only with the SEOLadders API (www.seoladders.com) that you connect to. It does not collect analytics or share your data with any other party. Uninstalling removes the plugin's settings but leaves all posts and media in place.
 
+== Upgrade Notice ==
+
+= 1.1.0 =
+Articles now follow the publish-or-draft setting you chose in SEOLadders. Previously they always arrived as drafts unless you changed a setting here, which meant auto-publish did not actually publish. Sites that have saved their preferences are unaffected.
+
 == Changelog ==
+
+= 1.1.0 =
+* Changed: the plugin now follows the publish-or-draft choice you made in SEOLadders by default, instead of overriding it with its own "Publish as" setting. Auto-publish is on as soon as a site is connected, so the old default quietly turned every automatically published article into a draft and left it there. SEOLadders is now the single switch: review mode holds an article, auto-publish puts it live.
+* Note: sites that have saved their publishing preferences at least once keep exactly what they chose. Untick "Honor SEOLadders status" under Settings -> SEOLadders to hand the decision back to WordPress.
 
 = 1.0.1 =
 * Fixed: re-publishing an article now restores its featured image when the image file has gone missing from the uploads folder. The upload was previously skipped whenever the attachment record still looked correct, which left the post showing a broken image with no way to repair it.

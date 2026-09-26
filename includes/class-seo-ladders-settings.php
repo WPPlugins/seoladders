@@ -317,7 +317,7 @@ class SEO_Ladders_Settings {
 								}
 								?>
 							</select>
-							<p class="description"><?php esc_html_e( 'How incoming articles land. "Draft" is safest while you get a feel for it.', 'seoladders' ); ?></p>
+							<p class="description"><?php esc_html_e( 'How incoming articles land when the box below is unticked. While it is ticked, SEOLadders decides and this is ignored.', 'seoladders' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -325,7 +325,7 @@ class SEO_Ladders_Settings {
 						<td>
 							<label>
 								<input type="checkbox" name="respect_remote_status" value="1" <?php checked( ! empty( $settings['respect_remote_status'] ) ); ?> />
-								<?php esc_html_e( 'Let SEOLadders decide draft vs. publish per article (overrides the setting above).', 'seoladders' ); ?>
+								<?php esc_html_e( 'Let SEOLadders decide draft vs. publish per article (overrides the setting above). Recommended: keep this on, so review mode in SEOLadders is the only switch you need.', 'seoladders' ); ?>
 							</label>
 						</td>
 					</tr>

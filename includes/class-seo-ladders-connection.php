@@ -28,8 +28,27 @@ class SEO_Ladders_Connection {
 			'connected'            => false,
 			'connected_at'         => 0,
 			'product_name'         => '',
-			'default_status'       => 'draft',   // draft | publish | pending.
-			'respect_remote_status' => false,     // when true, honor the status SEOLadders sends.
+			'default_status'       => 'draft',   // draft | publish | pending. Only used when NOT honoring remote.
+			/*
+			 * SEOLADDERS DECIDES DRAFT VS PUBLISH BY DEFAULT.
+			 *
+			 * This defaulted to false, which meant the plugin ignored the status
+			 * SEOLadders sent and fell back to 'draft' above. The result was that
+			 * auto-publish — which is ON as soon as a CMS is connected — pushed
+			 * every article across and then parked it as a draft, so customers
+			 * who had bought an automatic product quietly accumulated unpublished
+			 * posts.
+			 *
+			 * Honoring the remote status makes SEOLadders the single switch:
+			 * review mode there holds the article, auto-publish there puts it
+			 * live. Unticking this box hands the decision back to the dropdown
+			 * above.
+			 *
+			 * Existing installs are unaffected: get_settings() merges saved
+			 * values OVER these defaults, so any site that has ever saved its
+			 * preferences keeps whatever it chose.
+			 */
+			'respect_remote_status' => true,
 			'default_category'     => 0,          // term_id, 0 = Uncategorized.
 			'default_author'       => 0,          // user_id, 0 = current/first admin.
 			'last_publish_at'      => 0,
