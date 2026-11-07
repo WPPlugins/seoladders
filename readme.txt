@@ -4,7 +4,7 @@ Tags: seo, blogging, content, automation, publishing
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,7 @@ Instead of copying and pasting application passwords, you connect once with a pa
 * **Featured images** — downloaded into your media library and set automatically.
 * **Categories & tags** — matched to existing terms, or created for you.
 * **SEO meta** — writes the meta title, description, and canonical for Yoast, Rank Math, and All in One SEO.
+* **Site fixes**: when the SEOLadders audit finds a weak title, description, missing alt text or schema on any page, press Apply in SEOLadders and the plugin writes the fix. Every change can be undone.
 * **You stay in control** — choose draft, pending, or publish; set a default category and author; disconnect any time.
 * **Safe updates** — re-publishing an article updates the same post instead of creating duplicates, and never unpublishes a live post.
 
@@ -91,6 +92,11 @@ The plugin communicates only with the SEOLadders API (www.seoladders.com) that y
 Articles now follow the publish-or-draft setting you chose in SEOLadders. Previously they always arrived as drafts unless you changed a setting here, which meant auto-publish did not actually publish. Sites that have saved their preferences are unaffected.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: site fixes. When the SEOLadders site audit finds a missing or weak title, meta description, social tags, canonical, image alt text or schema on a page, you can press Apply in SEOLadders and the plugin writes it to that page. It uses your SEO plugin (Yoast SEO, Rank Math or All in One SEO) when one is active, and prints the tags itself when none is.
+* New: SEOLadders can update your virtual robots.txt, serve an llms.txt file and add simple 301 redirects, each only when you press Apply.
+* Every change returns the value it replaced, so you can undo it from SEOLadders. Pages built with Elementor, Divi, Bricks, Beaver Builder or Oxygen are never rewritten.
 
 = 1.1.0 =
 * Changed: the plugin now follows the publish-or-draft choice you made in SEOLadders by default, instead of overriding it with its own "Publish as" setting. Auto-publish is on as soon as a site is connected, so the old default quietly turned every automatically published article into a draft and left it there. SEOLadders is now the single switch: review mode holds an article, auto-publish puts it live.

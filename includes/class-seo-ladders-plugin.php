@@ -29,6 +29,13 @@ class SEO_Ladders_Plugin {
 	private $settings;
 
 	/**
+	 * Site fixes (SEO settings, alt text, schema, site files, redirects).
+	 *
+	 * @var SEO_Ladders_Fixes
+	 */
+	private $fixes;
+
+	/**
 	 * Wire up subsystems.
 	 */
 	public function __construct() {
@@ -36,6 +43,9 @@ class SEO_Ladders_Plugin {
 		$this->settings = new SEO_Ladders_Settings();
 
 		$this->rest->register();
+
+		$this->fixes = new SEO_Ladders_Fixes();
+		$this->fixes->register();
 
 		if ( is_admin() ) {
 			$this->settings->register();
