@@ -82,6 +82,7 @@ class SEO_Ladders_Publisher {
 
 		self::assign_terms( $post_id, $payload, $settings );
 		self::apply_seo_meta( $post_id, $payload );
+		self::apply_schema( $post_id, $payload );
 		self::maybe_set_featured_image( $post_id, $payload );
 
 		SEO_Ladders_Connection::update(
@@ -152,6 +153,16 @@ class SEO_Ladders_Publisher {
 	}
 
 	/**
+	 * The post SEOLadders published for an article, if any (for /post/status).
+	 *
+	 * @param string $article_id SEOLadders article id.
+	 * @return int|null Post ID.
+	 */
+	public static function find_by_article( $article_id ) {
+		return self::find_existing( (string) $article_id );
+	}
+
+	/**
 	 * Locate a post previously published for this article.
 	 *
 	 * @param string $article_id SEOLadders article id.
@@ -215,7 +226,7 @@ class SEO_Ladders_Publisher {
 	 * @param array $settings Plugin settings.
 	 * @return int
 	 */
-	private static function resolve_author( array $payload, array $settings ) {
+	public static function resolve_author( array $payload, array $settings ) {
 		if ( ! empty( $payload['author_login'] ) ) {
 			$user = get_user_by( 'login', sanitize_user( (string) $payload['author_login'] ) );
 			if ( $user ) {
@@ -310,6 +321,43 @@ class SEO_Ladders_Publisher {
 			update_post_meta( $post_id, '_yoast_wpseo_canonical', $canonical );
 			update_post_meta( $post_id, 'rank_math_canonical_url', $canonical );
 		}
+
+		// No SEO plugin: the plugin's own fields, which SEO_Ladders_Fixes prints
+		// (pre_get_document_title and the meta description in wp_head).
+		if ( 'none' === SEO_Ladders_Fixes::seo_plugin() ) {
+			if ( '' !== $meta_title ) {
+				update_post_meta( $post_id, SEO_Ladders_Fixes::META_PREFIX . 'title', $meta_title );
+			}
+			if ( '' !== $description ) {
+				update_post_meta( $post_id, SEO_Ladders_Fixes::META_PREFIX . 'description', $description );
+			}
+		}
+	}
+
+	/**
+	 * Store the article's JSON-LD where SEO_Ladders_Fixes::print_head prints
+	 * it (the same post meta POST /fix/schema writes).
+	 *
+	 * It arrives as its own field rather than inside content_html because
+	 * wp_kses_post strips <script> from the body and would leave the JSON on
+	 * the page as text. A payload without json_ld leaves any stored schema
+	 * alone.
+	 *
+	 * @param int   $post_id Post ID.
+	 * @param array $payload Request body.
+	 * @return void
+	 */
+	private static function apply_schema( $post_id, array $payload ) {
+		if ( empty( $payload['json_ld'] ) ) {
+			return;
+		}
+		$raw     = is_string( $payload['json_ld'] ) ? $payload['json_ld'] : wp_json_encode( $payload['json_ld'] );
+		$decoded = json_decode( (string) $raw, true );
+		if ( ! is_array( $decoded ) ) {
+			return;
+		}
+		$json = wp_json_encode( $decoded, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		update_post_meta( $post_id, SEO_Ladders_Fixes::SCHEMA_META, wp_slash( $json ) );
 	}
 
 	/**

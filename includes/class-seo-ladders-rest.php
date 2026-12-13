@@ -5,6 +5,8 @@
  *   POST /wp-json/seo-ladders/v1/publish   Create/update a post from an article.
  *   GET  /wp-json/seo-ladders/v1/status    Connection test + site info.
  *   GET  /wp-json/seo-ladders/v1/posts     Published-post inventory (Content Radar).
+ *   POST /wp-json/seo-ladders/v1/post/status  Take an article's post off the
+ *                                          site (draft) or put it back (1.4.0).
  *
  * All routes are guarded by the site secret exchanged during pairing.
  *
@@ -41,6 +43,16 @@ class SEO_Ladders_REST {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'handle_publish' ),
+				'permission_callback' => array( $this, 'authorize' ),
+			)
+		);
+
+		register_rest_route(
+			SEO_LADDERS_REST_NAMESPACE,
+			'/post/status',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'handle_post_status' ),
 				'permission_callback' => array( $this, 'authorize' ),
 			)
 		);
@@ -150,6 +162,78 @@ class SEO_Ladders_REST {
 				'url'     => $result['url'],
 				'status'  => $result['status'],
 				'updated' => $result['updated'],
+			),
+			200
+		);
+	}
+
+	/**
+	 * POST /post/status — unpublish (draft) or republish one post.
+	 *
+	 * Only a post SEOLadders published: it must carry this site's article-id
+	 * meta, so the token can never be used to hide a post the owner wrote.
+	 * /publish deliberately never unpublishes a live post; this is the one
+	 * route that does, and only when the owner pressed Unpublish.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return WP_REST_Response
+	 */
+	public function handle_post_status( WP_REST_Request $request ) {
+		$status = sanitize_key( (string) $request->get_param( 'status' ) );
+		if ( ! in_array( $status, array( 'draft', 'publish' ), true ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'error'   => __( 'Status must be draft or publish.', 'seoladders' ),
+				),
+				400
+			);
+		}
+
+		$post_id    = absint( $request->get_param( 'post_id' ) );
+		$article_id = sanitize_text_field( (string) $request->get_param( 'article_id' ) );
+		$owner      = $post_id ? (string) get_post_meta( $post_id, SEO_Ladders_Publisher::ARTICLE_ID_META, true ) : '';
+
+		if ( ! $post_id || '' === $owner || ( '' !== $article_id && $owner !== $article_id ) ) {
+			$post_id = SEO_Ladders_Publisher::find_by_article( $article_id );
+		}
+
+		if ( ! $post_id || 'post' !== get_post_type( $post_id ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'error'   => __( 'No post published by SEOLadders matches this article. It may have been deleted in WordPress.', 'seoladders' ),
+				),
+				404
+			);
+		}
+
+		$previous = get_post_status( $post_id );
+		if ( $previous !== $status ) {
+			$result = wp_update_post(
+				array(
+					'ID'          => $post_id,
+					'post_status' => $status,
+				),
+				true
+			);
+			if ( is_wp_error( $result ) ) {
+				return new WP_REST_Response(
+					array(
+						'success' => false,
+						'error'   => $result->get_error_message(),
+					),
+					500
+				);
+			}
+		}
+
+		return new WP_REST_Response(
+			array(
+				'success'  => true,
+				'post_id'  => $post_id,
+				'previous' => $previous,
+				'status'   => get_post_status( $post_id ),
 			),
 			200
 		);

@@ -15,6 +15,9 @@
  *   POST /fix/robots    The virtual robots.txt.
  *   POST /fix/llms      An llms.txt served at the site root.
  *   POST /fix/redirect  Simple 301 redirects.
+ *   POST /page/create   A new page, always as a DRAFT (1.3.0): text, address,
+ *                       title and description in the SEO plugin, and schema.
+ *                       The owner lays it out and publishes it themselves.
  *
  * Every write returns the value it replaced, so the app can undo it.
  *
@@ -72,6 +75,7 @@ class SEO_Ladders_Fixes {
 			'/fix/robots'   => 'handle_robots',
 			'/fix/llms'     => 'handle_llms',
 			'/fix/redirect' => 'handle_redirect',
+			'/page/create'  => 'handle_create_page',
 		);
 		$rest   = new SEO_Ladders_REST();
 		foreach ( $routes as $path => $method ) {
@@ -620,6 +624,82 @@ class SEO_Ladders_Fixes {
 				'previous' => $previous,
 				'current'  => $json,
 				'front'    => $is_front,
+			),
+			200
+		);
+	}
+
+	// ---------------------------------------------------------------------
+	// POST /page/create { title, slug, html, seo_title?, seo_description?, json_ld? }
+	// A page SEOLadders drafted for a topic the site has no page for. Always
+	// created as a draft: nothing appears on the site until the owner
+	// publishes it from WordPress.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Create a draft page.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function handle_create_page( WP_REST_Request $request ) {
+		$p     = $this->body( $request );
+		$title = isset( $p['title'] ) ? sanitize_text_field( (string) $p['title'] ) : '';
+		$html  = isset( $p['html'] ) ? (string) $p['html'] : '';
+		if ( '' === $title || '' === trim( $html ) ) {
+			return new WP_Error( 'missing_fields', __( 'A page needs a title and text.', 'seoladders' ), array( 'status' => 422 ) );
+		}
+		$json = null;
+		if ( ! empty( $p['json_ld'] ) ) {
+			$decoded = json_decode( (string) $p['json_ld'], true );
+			if ( ! is_array( $decoded ) ) {
+				return new WP_Error( 'bad_json', __( 'The schema is not valid JSON.', 'seoladders' ), array( 'status' => 400 ) );
+			}
+			$json = wp_json_encode( $decoded, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		}
+
+		$postarr = array(
+			'post_type'    => 'page',
+			'post_status'  => 'draft',
+			'post_title'   => $title,
+			'post_name'    => isset( $p['slug'] ) ? sanitize_title( (string) $p['slug'] ) : '',
+			'post_content' => wp_kses_post( $html ),
+		);
+		// The same author articles get (the default author, else the first admin):
+		// the request carries a token, not a logged-in user.
+		$author = SEO_Ladders_Publisher::resolve_author( array(), SEO_Ladders_Connection::get_settings() );
+		if ( $author ) {
+			$postarr['post_author'] = $author;
+		}
+		$id = wp_insert_post( $postarr, true );
+		if ( is_wp_error( $id ) ) {
+			return new WP_Error( 'insert_failed', $id->get_error_message(), array( 'status' => 500 ) );
+		}
+
+		$fields = array();
+		if ( ! empty( $p['seo_title'] ) ) {
+			$fields['title'] = (string) $p['seo_title'];
+		}
+		if ( ! empty( $p['seo_description'] ) ) {
+			$fields['description'] = (string) $p['seo_description'];
+		}
+		$seo_written = true;
+		if ( $fields ) {
+			$written     = self::write_seo( self::describe_post( $id ), $fields );
+			$seo_written = ! is_wp_error( $written );
+		}
+		if ( null !== $json ) {
+			update_post_meta( $id, self::SCHEMA_META, wp_slash( $json ) );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'success'     => true,
+				'post_id'     => (int) $id,
+				// Built directly: get_edit_post_link() returns nothing without a logged-in user.
+				'edit_url'    => admin_url( 'post.php?post=' . (int) $id . '&action=edit' ),
+				'seo_plugin'  => self::seo_plugin(),
+				'seo_written' => $seo_written,
 			),
 			200
 		);

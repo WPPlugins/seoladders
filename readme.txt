@@ -4,7 +4,7 @@ Tags: seo, blogging, content, automation, publishing
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,10 +88,23 @@ The plugin communicates only with the SEOLadders API (www.seoladders.com) that y
 
 == Upgrade Notice ==
 
+= 1.4.0 =
+Lets you take an article SEOLadders published off your site from the SEOLadders dashboard. It becomes a draft; nothing is deleted.
+
+= 1.3.0 =
+Lets SEOLadders add the pages it drafts for you to WordPress as drafts, ready for you to lay out and publish.
+
 = 1.1.0 =
 Articles now follow the publish-or-draft setting you chose in SEOLadders. Previously they always arrived as drafts unless you changed a setting here, which meant auto-publish did not actually publish. Sites that have saved their preferences are unaffected.
 
 == Changelog ==
+
+= 1.4.0 =
+* New: Unpublish. When you unpublish an article in SEOLadders, its post here becomes a draft (nothing is deleted), and publishing it again from SEOLadders puts the same post back. Only posts SEOLadders published can be changed this way.
+
+= 1.3.0 =
+* New: articles arrive with their schema (structured data), printed in the page head. On sites with no SEO plugin, the article's SEO title and meta description are now printed too.
+* New: draft pages. When SEOLadders finds a topic your site has no page for, it can draft that page and add it to WordPress as a draft, with its title and description in your SEO plugin (Yoast SEO, Rank Math or All in One SEO) and its schema in place. It is never published: lay it out with your usual tools and publish it yourself.
 
 = 1.2.0 =
 * New: site fixes. When the SEOLadders site audit finds a missing or weak title, meta description, social tags, canonical, image alt text or schema on a page, you can press Apply in SEOLadders and the plugin writes it to that page. It uses your SEO plugin (Yoast SEO, Rank Math or All in One SEO) when one is active, and prints the tags itself when none is.
